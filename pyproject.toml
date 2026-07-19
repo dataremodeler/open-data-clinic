@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "the-data-clinic-open"
+version = "0.1.0"
+description = "Open platform tooling of The Data Clinic — connectors and deterministic SQL/Jinja hygiene (jinja_lint, jinja_validate, dab_lint, mart_validator) for Databricks DAB projects and other warehouses. MIT."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "DataRemodeler", email = "adam@dataremodeler.com" }]
+requires-python = ">=3.11"
+keywords = ["databricks", "dab", "jinja", "sql", "linter", "validation", "data-engineering"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+dependencies = [
+    "pyyaml>=6.0",
+    "requests>=2.28",
+    "jinja2>=3.0",
+]
+
+[project.optional-dependencies]
+databricks = ["databricks-sql-connector>=3.0", "databricks-sdk>=0.28"]
+sqlserver = ["pyodbc>=4.0"]
+snowflake = ["snowflake-connector-python>=3.0"]
+postgres = ["psycopg2-binary>=2.9"]
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.14",
+    "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/dataremodeler/open-data-clinic"
+Source = "https://github.com/dataremodeler/open-data-clinic"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["the_data_clinic*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
