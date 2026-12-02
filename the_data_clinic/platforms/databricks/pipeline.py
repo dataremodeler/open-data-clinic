@@ -4,7 +4,7 @@
 Enforces the correct step order so nothing is skipped. Each step is
 free or cheap; skipping any step has historically caused production bugs.
 
-Step ordering (from HC session learnings):
+Step ordering (from deployment experience):
   1. jinja_lint        — static, zero connection, catches bare NULLs + syntax
   2a. schema_cache     — load cached SchemaIndex (free if warm)
   2b. schema_validate  — static column resolution vs SchemaIndex

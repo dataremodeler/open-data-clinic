@@ -16,7 +16,6 @@ surface at job runtime ("Invalid data mart", "UNRESOLVED_COLUMN",
 "TABLE_OR_VIEW_NOT_FOUND" race conditions etc.).
 Zero DBU cost — pure static analysis.
 
-HC-specific checks ported from an internal DAB toolset.
 """
 from __future__ import annotations
 
