@@ -2,7 +2,7 @@
 """Tests for DatabricksConnector ANSI mode enforcement.
 
 Verifies that ansi_mode is correctly wired via the databricks-sql-connector
-DBAPI session_configuration so the warehouse behaves consistently with HC Ignite
+DBAPI session_configuration so the warehouse behaves consistently with Databricks serverless
 Serverless Job Clusters.
 
 The SDK Statement Execution API is stateless per-statement and never supported

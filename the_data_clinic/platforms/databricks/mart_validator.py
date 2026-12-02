@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Full-DAG mart validator for HC Ignite DAB Jinja files.
+"""Full-DAG mart validator for Databricks DAB Jinja files.
 
 Executes every Jinja file in topological order against live source data.
 After each PASS, materialises the result as a VIEW in the target schema
@@ -331,7 +331,7 @@ def validate_mart(
                 existing_objects.add(cfg.target_name)
                 source_label = "VIEW "
                 # Key uniqueness check — catches surrogate key duplicates that
-                # would cause HC framework MERGE to fail at runtime.
+                # would cause the mart framework MERGE to fail at runtime.
                 if cfg.keys:
                     try:
                         from .mart_profiler import profile_keys  # lazy: avoids circular import

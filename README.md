@@ -50,7 +50,7 @@ jinja_lint  →  jinja_validate  →  bundle validate  →  deploy  →  run  �
 |---|---|---|---|
 | `jinja_lint` | `the_data_clinic.platforms.databricks.jinja_lint` → `lint_sql`, `lint_file`, `lint_directory` | none | Implicit-alias (missing comma silently renaming/dropping a column) and UNION branch column-count mismatch. |
 | `jinja_validate` | `the_data_clinic.platforms.databricks.jinja_validate` → `validate_jinja` | none | Jinja2 syntax, block open/close balance, bare-NULL and unquoted-variable heuristics. |
-| `dab_lint` | `the_data_clinic.platforms.databricks.dab_lint` → `lint_bundle`, `lint_hc_dab` | none | DAB bundle YAML checks: job-name/datamart alignment, config↔Jinja column alignment, declared `depends_on`. |
+| `dab_lint` | `the_data_clinic.platforms.databricks.dab_lint` → `lint_bundle`, `lint_dab_conventions` | none | DAB bundle YAML checks: job-name/datamart alignment, config↔Jinja column alignment, declared `depends_on`. |
 | **warehouse validation** (pre-deploy probe + post-run row-count) | `the_data_clinic.platforms.databricks.mart_validator` → `validate_mart` | Databricks | Executes each Jinja file in dependency order against the warehouse, writes PASS/FAIL + row counts into the Jinja headers. |
 
 > Note on naming: the warehouse-probing "validate" step is `mart_validator.validate_mart`.

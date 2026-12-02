@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Mart profiler for HC Ignite DAB materialised objects.
+"""Mart profiler for Databricks DAB materialised objects.
 
 Run AFTER validate_mart — VIEWs or TABLEs must already exist.
 

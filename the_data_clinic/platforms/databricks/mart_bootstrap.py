@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Mart scaffolding and migration utilities for HC Ignite DAB pipelines.
+"""Mart scaffolding and migration utilities for Databricks DAB pipelines.
 
 Three entry points:
   init_mart(name, client, output_dir)     — scaffold a new DAB mart directory
@@ -85,9 +85,9 @@ _TIER_DIRS = [
 
 
 def init_mart(name: str, client: str, output_dir: Path | None = None) -> Path:
-    """Scaffold a new HC Ignite DAB mart directory.
+    """Scaffold a new Databricks DAB mart directory.
 
-    Creates <output_dir>/<name>/ with the standard HC Ignite layout.
+    Creates <output_dir>/<name>/ with the standard DAB mart layout.
     Returns the created mart path.
     """
     root = (output_dir or Path.cwd()) / name

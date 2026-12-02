@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""MartDeployPipeline — full 7-step HC Ignite DAB deploy orchestrator.
+"""MartDeployPipeline — full 7-step Databricks DAB deploy orchestrator.
 
 Enforces the correct step order. A failure at any step stops the pipeline —
 no job is submitted until the SQL is clean.
@@ -10,7 +10,7 @@ Pipeline:
   [3/7] bundle validate    — DAB structure check (databricks CLI)
   [4/7] bundle deploy      — upload files + register job (databricks CLI)
   [5/7] pre-wipe           — drop all objects in target schema
-  [6/7] job run            — HC framework executes, repair loop
+  [6/7] job run            — the mart framework executes, repair loop
   [7/7] post-run validate  — stats update (all tiers should PASS now)
 
 Ported and substantially enhanced from an internal DAB toolset.
@@ -47,7 +47,7 @@ import requests
 
 from .connector import DatabricksConnector
 from .dab_runner import DabRunner
-from .dab_lint import lint_hc_dab
+from .dab_lint import lint_dab_conventions
 from .jinja_lint import lint_directory
 from .mart_validator import validate_mart, ValidationResult
 
@@ -107,7 +107,7 @@ class MartDeployReport:
 
 
 class MartDeployPipeline:
-    """Orchestrates the full HC Ignite DAB deploy workflow.
+    """Orchestrates the full Databricks DAB deploy workflow.
 
     Parameters
     ----------
@@ -298,13 +298,13 @@ class MartDeployPipeline:
 
         # ── Step 1: jinja_lint + dab_lint ──────────────────────────────────
         # jinja_lint   — per-file SQL structural rules (implicit alias, UNION mismatch)
-        # lint_hc_dab  — mart-level rules: job name, config↔Jinja alignment,
-        #                and hc-missing-depends-on (intra-mart SQL refs vs depends_on)
+        # lint_dab_conventions  — mart-level rules: job name, config↔Jinja alignment,
+        #                and dab-missing-depends-on (intra-mart SQL refs vs depends_on)
         t0 = time.time()
         sr = step(1, "jinja_lint + dab_lint — static analysis")
         src_dir = self.mart_path / "src"
         if src_dir.exists():
-            issues = lint_directory(src_dir) + lint_hc_dab(self.mart_path)
+            issues = lint_directory(src_dir) + lint_dab_conventions(self.mart_path)
             blocking = [i for i in issues if i.is_blocking()]
             if blocking:
                 sr = fail_step(sr, f"{len(blocking)} error(s): {blocking[0].message[:80]}")

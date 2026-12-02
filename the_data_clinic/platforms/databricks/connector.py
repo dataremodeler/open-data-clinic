@@ -26,7 +26,7 @@ class DatabricksConnector(PlatformConnector):
     ANSI mode (default True):
         Opens the DBAPI connection with session_configuration={"ansi_mode":
         "true"}, so spark.sql.ansi.enabled is set for the whole connection. This
-        matches HC Ignite Serverless Job Clusters, where ANSI mode is enforced by
+        matches Databricks serverless Job Clusters, where ANSI mode is enforced by
         default. Without it, a SQL Warehouse silently coerces bad CASTs to NULL
         and tolerates out-of-bounds array access while the job cluster throws
         CAST_INVALID_INPUT / INVALID_ARRAY_INDEX — causing jinja_validate to PASS

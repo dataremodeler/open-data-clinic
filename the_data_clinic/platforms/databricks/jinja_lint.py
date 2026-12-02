@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""SQL structural linter for HC Ignite DAB Jinja files.
+"""SQL structural linter for Databricks DAB Jinja files.
 
 Catches two classes of bugs that EXPLAIN and execution cannot detect:
 

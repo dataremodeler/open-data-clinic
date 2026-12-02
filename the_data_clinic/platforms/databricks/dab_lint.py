@@ -3,15 +3,15 @@
 
 Two layers:
   lint_bundle(yaml_str)  — generic DAB structure (required keys, target modes)
-  lint_hc_dab(mart_root) — HC Ignite-specific: job name must match datamart name,
+  lint_dab_conventions(mart_root) — mart-framework rules: job name must match datamart name,
                            every key and column_name in *.config.yml must appear
                            as an AS alias in the corresponding Jinja outermost SELECT
                            (rule: config-column-matches-jinja-output, ERROR),
                            and every intra-mart SQL table reference must be declared
                            in the task's depends_on in the job YAML
-                           (rule: hc-missing-depends-on, ERROR)
+                           (rule: dab-missing-depends-on, ERROR)
 
-Run lint_hc_dab before jinja_validate — catches HC framework errors that only
+Run lint_dab_conventions before jinja_validate — catches mart framework errors that only
 surface at job runtime ("Invalid data mart", "UNRESOLVED_COLUMN",
 "TABLE_OR_VIEW_NOT_FOUND" race conditions etc.).
 Zero DBU cost — pure static analysis.
@@ -107,11 +107,11 @@ def lint_bundle(bundle_yaml: str) -> list[LintResult]:
 
 
 # ---------------------------------------------------------------------------
-# HC Ignite-specific DAB checks
+# Mart-framework DAB checks
 # ---------------------------------------------------------------------------
 
 def _check_job_name_matches_datamart(mart_root: Path) -> list[LintResult]:
-    """HC framework looks up the data mart by job name — they must match exactly."""
+    """The mart framework looks up the data mart by job name — they must match exactly."""
     import yaml
     results: list[LintResult] = []
     datamart_ymls = list(mart_root.glob("src/*.datamart.yml"))
@@ -119,21 +119,21 @@ def _check_job_name_matches_datamart(mart_root: Path) -> list[LintResult]:
         return [LintResult(
             message=f"No *.datamart.yml found under {mart_root}/src/",
             severity=Severity.ERROR,
-            rule="hc-missing-datamart-yml",
+            rule="dab-missing-datamart-yml",
         )]
     try:
         data = yaml.safe_load(datamart_ymls[0].read_text(encoding="utf-8"))
         datamart_name = data.get("name") if isinstance(data, dict) else None
     except Exception as exc:
         return [LintResult(message=f"Could not parse datamart.yml: {exc}",
-                           severity=Severity.ERROR, rule="hc-datamart-yml-parse-error")]
+                           severity=Severity.ERROR, rule="dab-datamart-yml-parse-error")]
     if not datamart_name:
         return [LintResult(message="datamart.yml has no `name` field",
-                           severity=Severity.ERROR, rule="hc-datamart-yml-no-name")]
+                           severity=Severity.ERROR, rule="dab-datamart-yml-no-name")]
     job_ymls = list((mart_root / "resources").glob("*_job.yml"))
     if not job_ymls:
         return [LintResult(message=f"No *_job.yml found under {mart_root}/resources/",
-                           severity=Severity.ERROR, rule="hc-missing-job-yml")]
+                           severity=Severity.ERROR, rule="dab-missing-job-yml")]
     for job_yml in job_ymls:
         try:
             data = yaml.safe_load(job_yml.read_text(encoding="utf-8"))
@@ -144,15 +144,15 @@ def _check_job_name_matches_datamart(mart_root: Path) -> list[LintResult]:
                     results.append(LintResult(
                         message=(
                             f"Job `name` is '{job_name}' but datamart name is '{datamart_name}'. "
-                            f"Must match exactly — HC framework uses job name to look up the "
+                            f"Must match exactly — the mart framework uses job name to look up the "
                             f"data mart at runtime. Mismatch causes 'Invalid data mart'."
                         ),
                         severity=Severity.ERROR,
-                        rule="hc-job-name-mismatch",
+                        rule="dab-job-name-mismatch",
                     ))
         except Exception as exc:
             results.append(LintResult(message=f"Could not parse {job_yml.name}: {exc}",
-                                      severity=Severity.ERROR, rule="hc-job-yml-parse-error"))
+                                      severity=Severity.ERROR, rule="dab-job-yml-parse-error"))
     return results
 
 
@@ -176,7 +176,7 @@ def _split_top_level_commas(clause: str) -> list[str]:
 def _select_item_output_name(item: str) -> str | None:
     """Resolve the output column name of one SELECT item, or None if undeterminable.
 
-    Handles the three forms the HC framework accepts as a named output column:
+    Handles the three forms the mart framework accepts as a named output column:
       * explicit alias:      expr AS foo            -> foo
       * bare column:         foo                    -> foo
       * qualified reference:  t.foo  /  cat.t.foo   -> foo   (Spark names the
@@ -275,9 +275,9 @@ def _extract_jinja_aliases(jinja_path: Path) -> set[str]:
 def _check_config_column_matches_jinja_output(mart_root: Path) -> list[LintResult]:
     """Every key and column_name in *.config.yml must exist as an AS alias in the Jinja output.
 
-    Case-sensitive — HC framework uses these names verbatim for meta_surrogate_key
+    Case-sensitive — the mart framework uses these names verbatim for meta_surrogate_key
     computation at MERGE time. A PascalCase name in config vs. snake_case alias in
-    the Jinja SELECT causes a hard MERGE failure at HC Ignite serverless runtime.
+    the Jinja SELECT causes a hard MERGE failure at Databricks serverless runtime.
 
     Rule: config-column-matches-jinja-output (ERROR)
     """
@@ -324,12 +324,12 @@ def _check_config_column_matches_jinja_output(mart_root: Path) -> list[LintResul
                 msg = (
                     f"{kind.capitalize()} '{name}' in {config_file.name} matches a Jinja alias "
                     f"with different casing in {jinja_path.name} — "
-                    f"HC MERGE is case-sensitive; rename to match exactly."
+                    f"The mart framework's MERGE is case-sensitive; rename to match exactly."
                 )
             else:
                 msg = (
                     f"{kind.capitalize()} '{name}' in {config_file.name} not found as an AS alias "
-                    f"in {jinja_path.name} — HC framework will fail at MERGE time."
+                    f"in {jinja_path.name} — the mart framework will fail at MERGE time."
                 )
             results.append(LintResult(
                 message=msg,
@@ -380,7 +380,7 @@ def _check_intra_mart_deps_declared(mart_root: Path) -> list[LintResult]:
     bloat them with redundant edges. The race only exists when the producing task
     is not reachable at all.
 
-    Rule: hc-missing-depends-on (ERROR)
+    Rule: dab-missing-depends-on (ERROR)
 
     Refs: the upstream issue tracker
     """
@@ -493,21 +493,21 @@ def _check_intra_mart_deps_declared(mart_root: Path) -> list[LintResult]:
                         f"stale schema objects). Add '{producing_task}' to depends_on."
                     ),
                     severity=Severity.ERROR,
-                    rule="hc-missing-depends-on",
+                    rule="dab-missing-depends-on",
                 ))
 
     return results
 
 
-def lint_hc_dab(mart_root: Path) -> list[LintResult]:
-    """Run HC Ignite-specific DAB checks against a mart directory.
+def lint_dab_conventions(mart_root: Path) -> list[LintResult]:
+    """Run mart-framework DAB checks against a mart directory.
 
     Checks (all ERROR severity unless noted):
-      hc-missing-datamart-yml          — no *.datamart.yml under src/
-      hc-datamart-yml-no-name          — datamart.yml missing name field
-      hc-job-name-mismatch             — job name != datamart name
+      dab-missing-datamart-yml          — no *.datamart.yml under src/
+      dab-datamart-yml-no-name          — datamart.yml missing name field
+      dab-job-name-mismatch             — job name != datamart name
       config-column-matches-jinja-output — key/column in config not in Jinja AS aliases
-      hc-missing-depends-on            — intra-mart SQL ref not in task depends_on
+      dab-missing-depends-on            — intra-mart SQL ref not in task depends_on
 
     Run before jinja_validate in the deploy pipeline. Zero DBU cost.
     """

@@ -219,7 +219,7 @@ def test_no_jinja_file_skipped(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# _check_intra_mart_deps_declared — hc-missing-depends-on
+# _check_intra_mart_deps_declared — dab-missing-depends-on
 #
 # Background: Databricks runs tasks in parallel wherever the declared DAG
 # allows. A task that references {{data_marts}}.{{target_schema}}.X in SQL
@@ -301,7 +301,7 @@ def test_missing_depends_on_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert any(r.rule == "hc-missing-depends-on" and r.severity == Severity.ERROR
+    assert any(r.rule == "dab-missing-depends-on" and r.severity == Severity.ERROR
                for r in results), results
     assert any("task_a" in r.message and "task_b" in r.message for r in results)
 
@@ -324,7 +324,7 @@ def test_declared_depends_on_not_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert not any(r.rule == "hc-missing-depends-on" for r in results), results
+    assert not any(r.rule == "dab-missing-depends-on" for r in results), results
 
 
 def test_transitive_depends_on_not_flagged(tmp_path):
@@ -352,7 +352,7 @@ def test_transitive_depends_on_not_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert not any(r.rule == "hc-missing-depends-on" for r in results), results
+    assert not any(r.rule == "dab-missing-depends-on" for r in results), results
 
 
 def test_unreachable_dep_still_flagged(tmp_path):
@@ -374,7 +374,7 @@ def test_unreachable_dep_still_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert any(r.rule == "hc-missing-depends-on" and "task_a" in r.message
+    assert any(r.rule == "dab-missing-depends-on" and "task_a" in r.message
                and "task_c" in r.message for r in results), results
 
 
@@ -392,7 +392,7 @@ def test_self_reference_not_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert not any(r.rule == "hc-missing-depends-on" for r in results), results
+    assert not any(r.rule == "dab-missing-depends-on" for r in results), results
 
 
 def test_external_schema_ref_not_flagged(tmp_path):
@@ -408,7 +408,7 @@ def test_external_schema_ref_not_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert not any(r.rule == "hc-missing-depends-on" for r in results), results
+    assert not any(r.rule == "dab-missing-depends-on" for r in results), results
 
 
 def test_comment_only_ref_not_flagged(tmp_path):
@@ -433,7 +433,7 @@ def test_comment_only_ref_not_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    assert not any(r.rule == "hc-missing-depends-on" for r in results), results
+    assert not any(r.rule == "dab-missing-depends-on" for r in results), results
 
 
 def test_no_job_yml_returns_empty(tmp_path):
@@ -466,7 +466,7 @@ def test_multiple_missing_deps_all_flagged(tmp_path):
         },
     )
     results = _check_intra_mart_deps_declared(mart)
-    missing = [r for r in results if r.rule == "hc-missing-depends-on"]
+    missing = [r for r in results if r.rule == "dab-missing-depends-on"]
     assert len(missing) == 2, missing
     mentioned = {r.message for r in missing}
     assert any("task_a" in m for m in mentioned)

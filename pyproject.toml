@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "the-data-clinic-open"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open platform tooling of The Data Clinic — connectors and deterministic SQL/Jinja hygiene (jinja_lint, jinja_validate, dab_lint, mart_validator) for Databricks DAB projects and other warehouses. MIT."
 readme = "README.md"
 license = { text = "MIT" }
